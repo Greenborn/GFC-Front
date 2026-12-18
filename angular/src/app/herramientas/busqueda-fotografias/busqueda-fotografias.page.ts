@@ -360,7 +360,14 @@ export class BusquedaFotografiasPage implements OnInit {
     if (!original) return '';
     if (!termino) return this.escapeHtml(original);
 
-    const regex = new RegExp(`(${this.escapeRegex(termino)})`, 'gi');
+    // Cada palabra del término se resalta por separado (las más largas primero,
+    // para que una coincidencia más específica no quede partida).
+    const palabras = termino
+      .split(/\s+/)
+      .filter(p => p.length > 0)
+      .sort((a, b) => b.length - a.length)
+      .map(p => this.escapeRegex(p));
+    const regex = new RegExp(`(${palabras.join('|')})`, 'gi');
     return original
       .split(regex)
       .map((parte, i) => (i % 2 === 1 ? `<mark>${this.escapeHtml(parte)}</mark>` : this.escapeHtml(parte)))
