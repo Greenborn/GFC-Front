@@ -9,7 +9,7 @@ import { LoadingService } from 'src/app/services/ui/loading.service';
 import { Fotoclub } from 'src/app/models/fotoclub.model';
 import { FotoclubService } from 'src/app/services/fotoclub.service';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
-import { SSOAuthService } from 'angular-greenborn-sso-front';
+import { SSOAuthService } from '@greenborn/angular-greenborn-sso-front';
 import { ConfigService } from 'src/app/services/config/config.service';
 import { UiUtilsService } from 'src/app/services/ui/ui-utils.service';
 import { CreateUserService } from 'src/app/services/create-user.service';

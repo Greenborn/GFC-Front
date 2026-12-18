@@ -22,11 +22,6 @@ export class ContestRecordService extends ApiService<ContestRecord> {
     if (params?.sort) queryParams.append('sort', params.sort);
     if (params?.contestId) queryParams.append('filter[contest_id]', params.contestId.toString());
 
-    const uniqueId = localStorage.getItem('sso_client_unique_id');
-    if (uniqueId) {
-      queryParams.append('unique_id', uniqueId);
-    }
-
     const url = `${this.getBaseUrl()}${this.getPath()}?${queryParams.toString()}`;
     return from(axios.get(url, { headers: this.getHeaders() }).then(res => res.data));
   }

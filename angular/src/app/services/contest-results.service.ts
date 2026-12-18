@@ -82,11 +82,7 @@ export class ContestResultsService {
       if (attr?.present_loading)
         await this.loadingService.present('Cargando Resultados');
 
-      const uniqueId = localStorage.getItem('sso_client_unique_id');
-      if (uniqueId) {
-        params += '&unique_id=' + encodeURIComponent(uniqueId);
-      }
-
+      // unique_id lo agrega el interceptor de axios del SSO (main.ts); no agregarlo aquí o llega duplicado.
       const token = localStorage.getItem(this.config.tokenKey);
       const res = await axios.get(this.config.nodeApiBaseUrl + 'contest-result?' + params, {
         headers: {

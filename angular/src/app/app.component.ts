@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { SSOAuthService, SSOSocketService, SSO_TOKEN_KEY } from 'angular-greenborn-sso-front';
+import { SSOAuthService, SSOSocketService, SSO_TOKEN_KEY } from '@greenborn/angular-greenborn-sso-front';
 import { ConsoleLogService } from './services/console-log.service';
 import { ResponsiveService } from './services/ui/responsive.service';
 import { NavbarComponent } from './nav/navbar/navbar.component';

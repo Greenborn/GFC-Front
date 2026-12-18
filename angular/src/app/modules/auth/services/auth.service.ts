@@ -120,14 +120,17 @@ export class AuthService {
     }
     const ssoToken = localStorage.getItem(SSO_TOKEN_KEY);
     if (ssoToken) {
-      try {
-        const uniqueId = localStorage.getItem(SSO_CLIENT_UNIQUE_ID) || `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        await fetch(`${this.config.ssoBaseUrl}/auth/logout?unique_id=${uniqueId}`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${ssoToken}` }
-        });
-      } catch (error) {
-        console.error('Error al cerrar sesión SSO:', error);
+      // El SSO exige el unique_id de la sesión iniciada; sin él la sesión no es válida y solo se limpia localmente
+      const uniqueId = localStorage.getItem(SSO_CLIENT_UNIQUE_ID);
+      if (uniqueId) {
+        try {
+          await fetch(`${this.config.ssoBaseUrl}/auth/logout?unique_id=${encodeURIComponent(uniqueId)}`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${ssoToken}` }
+          });
+        } catch (error) {
+          console.error('Error al cerrar sesión SSO:', error);
+        }
       }
       localStorage.removeItem(SSO_TOKEN_KEY);
       localStorage.removeItem(SSO_USER_KEY);

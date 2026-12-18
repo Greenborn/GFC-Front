@@ -16,7 +16,7 @@ import { Metric } from 'src/app/models/metric.model';
 import { ContestService } from 'src/app/services/contest.service';
 import { AuthService } from 'src/app/modules/auth/services/auth.service';
 import { UiUtilsService } from 'src/app/services/ui/ui-utils.service';
-import { SSOSocketService, SSO_TOKEN_KEY } from 'angular-greenborn-sso-front';
+import { SSOSocketService, SSO_TOKEN_KEY } from '@greenborn/angular-greenborn-sso-front';
 import { ZoomableImageComponent } from 'angular-greenborn-image-detail';
 import { Subscription } from 'rxjs';
 

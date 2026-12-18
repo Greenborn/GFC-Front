@@ -25,11 +25,7 @@ export class ContestJudgeService extends ApiService<ContestJudge> {
   }
 
   getAll<K = ContestJudge>(getParams = '', resource: string | null = null): Observable<K[]> {
-    let params = getParams;
-    const uniqueId = localStorage.getItem('sso_client_unique_id');
-    if (uniqueId) {
-      params += (params ? '&' : '') + 'unique_id=' + encodeURIComponent(uniqueId);
-    }
+    const params = getParams;
     const path = this.getPath(resource);
     const url = `${this.getBaseUrl()}${path}?${params}`;
     return from(axios.get(url, { headers: this.getHeaders() }).then(r => {
@@ -41,11 +37,7 @@ export class ContestJudgeService extends ApiService<ContestJudge> {
   }
 
   post<K = ContestJudge>(model: K, id: number | undefined = undefined, getParams = ''): Observable<K> {
-    let params = getParams;
-    const uniqueId = localStorage.getItem('sso_client_unique_id');
-    if (uniqueId) {
-      params += (params ? '&' : '') + 'unique_id=' + encodeURIComponent(uniqueId);
-    }
+    const params = getParams;
     const path = this.getPath();
     const url = id == undefined
       ? `${this.getBaseUrl()}${path}?${params}`
@@ -58,11 +50,7 @@ export class ContestJudgeService extends ApiService<ContestJudge> {
   }
 
   getActivos(contest_id: number): Promise<{ items: ContestJudge[]; is_judging: boolean } | null> {
-    let params = `contest_id=${contest_id}`;
-    const uniqueId = localStorage.getItem('sso_client_unique_id');
-    if (uniqueId) {
-      params += '&unique_id=' + encodeURIComponent(uniqueId);
-    }
+    const params = `contest_id=${contest_id}`;
     const url = `${this.getBaseUrl()}${this.getPath()}/active?${params}`;
     return axios.get(url, { headers: this.getHeaders() })
       .then(r => (r.data as any) ?? null)

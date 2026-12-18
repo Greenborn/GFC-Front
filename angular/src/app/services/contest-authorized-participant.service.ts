@@ -29,11 +29,7 @@ export class ContestAuthorizedParticipantService extends ApiService<ContestAutho
   }
 
   getAll<K = ContestAuthorizedParticipant>(getParams = '', resource: string | null = null): Observable<K[]> {
-    let params = getParams;
-    const uniqueId = localStorage.getItem('sso_client_unique_id');
-    if (uniqueId) {
-      params += (params ? '&' : '') + 'unique_id=' + encodeURIComponent(uniqueId);
-    }
+    const params = getParams;
     const path = this.getPath(resource);
     const url = `${this.getBaseUrl()}${path}?${params}`;
     return from(axios.get(url, { headers: this.getHeaders() }).then(r => {

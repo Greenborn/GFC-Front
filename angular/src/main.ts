@@ -3,7 +3,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withPreloading, withHashLocation, PreloadAllModules } from '@angular/router';
 import { provideZoneChangeDetection } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { provideSso, installSsoAxiosInterceptors } from 'angular-greenborn-sso-front';
+import { provideSso, installSsoAxiosInterceptors } from '@greenborn/angular-greenborn-sso-front';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app-routing.module';
 import { GlobalErrorHandler } from './app/services/global-error-handler';
