@@ -6,7 +6,7 @@ import { Category } from '../models/category.model';
 import { CategoryService } from '../services/category.service';
 import { Section } from '../models/section.model';
 import { SectionService } from '../services/section.service';
-import * as XLSX from 'xlsx';
+import type * as XLSX from 'xlsx';
 import axios from 'axios';
 import { firstValueFrom, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -167,37 +167,81 @@ export class HerramientasPage implements OnInit, OnDestroy {
     }
   }
 
-  descargarListado() {
+  async descargarListado() {
     if (!this.concursoSeleccionado) return;
     const id = this.concursoSeleccionado.id;
     const url = `${this.config.nodeApiBaseUrl}contests/participants?id=${id}`;
-    axios.get(url).then(r => {
-      const response = r.data;
-      if (response && response.participants) {
-        const data = response.participants.map(p => ({
-          Nombre: p.name,
-          Apellido: p.last_name,
-          DNI: p.dni,
-          Email: p.email,
-          Categoria: p.category_name,
-          "Fotoclub/Organización/Insitución": p.fotoclub_name
-        }));
-        const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
-        // Ajustar el ancho de las columnas
-        ws['!cols'] = [
-          { wch: 20 }, // Nombre
-          { wch: 20 }, // Apellido
-          { wch: 15 }, // DNI
-          { wch: 20 }, // Email
-          { wch: 20 }, // Categoria
-          { wch: 30 }  // Fotoclub/Organización/Insitución
-        ];
-        // NOTA: XLSX no soporta estilos de encabezado (color fondo/texto) en navegadores
-        const wb: XLSX.WorkBook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Participantes');
-        XLSX.writeFile(wb, `participantes_concurso_${id}.xlsx`);
-      }
-    });
+
+    // Sin conexión: se informa antes de intentar pedir datos o el chunk de xlsx
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      await this.alertService.showError({
+        header: 'Sin conexión',
+        message: 'No hay conexión a internet. No se puede exportar el listado. Verificá tu conexión y volvé a intentarlo más tarde.'
+      });
+      return;
+    }
+
+    let response: any;
+    try {
+      const r = await axios.get(url);
+      response = r.data;
+    } catch (err) {
+      const sinRespuesta = !!(err as any)?.isAxiosError && !(err as any)?.response;
+      await this.alertService.showError({
+        header: sinRespuesta ? 'Sin conexión' : 'Error',
+        message: sinRespuesta
+          ? 'No se pudo comunicar con el servidor. Verificá tu conexión y volvé a intentarlo más tarde.'
+          : 'No se pudo obtener el listado de participantes. Volvé a intentarlo más tarde.'
+      });
+      return;
+    }
+
+    if (!response || !response.participants) return;
+
+    // Carga bajo demanda de xlsx (solo al exportar)
+    let XLSX: typeof import('xlsx');
+    try {
+      XLSX = await import('xlsx');
+    } catch (err) {
+      // ChunkLoadError / "Failed to fetch dynamically imported module": red caída o despliegue nuevo
+      console.error('No se pudo cargar el módulo de exportación (xlsx)', err);
+      await this.alertService.showError({
+        header: 'Exportación no disponible',
+        message: 'No se pudo cargar el módulo de exportación a Excel. Puede deberse a una falla de conexión o a una actualización de la aplicación. Recargá la página y volvé a intentarlo más tarde.'
+      });
+      return;
+    }
+
+    try {
+      const data = response.participants.map(p => ({
+        Nombre: p.name,
+        Apellido: p.last_name,
+        DNI: p.dni,
+        Email: p.email,
+        Categoria: p.category_name,
+        "Fotoclub/Organización/Insitución": p.fotoclub_name
+      }));
+      const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
+      // Ajustar el ancho de las columnas
+      ws['!cols'] = [
+        { wch: 20 }, // Nombre
+        { wch: 20 }, // Apellido
+        { wch: 15 }, // DNI
+        { wch: 20 }, // Email
+        { wch: 20 }, // Categoria
+        { wch: 30 }  // Fotoclub/Organización/Insitución
+      ];
+      // NOTA: XLSX no soporta estilos de encabezado (color fondo/texto) en navegadores
+      const wb: XLSX.WorkBook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Participantes');
+      XLSX.writeFile(wb, `participantes_concurso_${id}.xlsx`);
+    } catch (err) {
+      console.error('Error al generar el archivo de participantes', err);
+      await this.alertService.showError({
+        header: 'Error',
+        message: 'No se pudo generar el archivo Excel. Volvé a intentarlo más tarde.'
+      });
+    }
   }
 
   async recalcularRanking() {

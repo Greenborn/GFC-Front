@@ -1,7 +1,5 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './modules/auth/guards/auth.guard';
-import { PoliticaPrivacidadComponent } from './politica-privacidad/politica-privacidad.component';
-import { CondicionesServicioComponent } from './condiciones-servicio/condiciones-servicio.component';
 
 export const routes: Routes = [
   {
@@ -14,6 +12,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        data: { preload: true },
         loadComponent: () => import('./concursos/concursos.page').then(m => m.ConcursosPage)
       },
       {
@@ -40,6 +39,7 @@ export const routes: Routes = [
       },
       {
         path: ':id',
+        data: { preload: true },
         loadComponent: () => import('./concursos/concurso-detail/concurso-detail.page').then( m => m.ConcursoDetailPage),
         children: [
           {
@@ -118,6 +118,7 @@ export const routes: Routes = [
       },
       {
         path: 'busqueda-fotografias',
+        data: { preload: true },
         loadComponent: () => import('./herramientas/busqueda-fotografias/busqueda-fotografias.page').then(m => m.BusquedaFotografiasPage)
       },
       {
@@ -132,6 +133,7 @@ export const routes: Routes = [
   },
   {
     path: '',
+    data: { preload: true },
     loadComponent: () => import('./info-centro/info-centro.page').then( m => m.InfoCentroPage),
     pathMatch: 'full'
   },
@@ -142,11 +144,11 @@ export const routes: Routes = [
   },
   {
     path: 'politica-privacidad',
-    component: PoliticaPrivacidadComponent
+    loadComponent: () => import('./politica-privacidad/politica-privacidad.component').then(m => m.PoliticaPrivacidadComponent)
   },
   {
     path: 'condiciones-servicio',
-    component: CondicionesServicioComponent
+    loadComponent: () => import('./condiciones-servicio/condiciones-servicio.component').then(m => m.CondicionesServicioComponent)
   },
   {
     path: 'login',

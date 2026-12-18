@@ -127,7 +127,7 @@ IMAGES_BASE_URL=https://assets.prod-gfc.greenborn.com.ar
 NODE_API_BASE_URL=https://gfc.api2.greenborn.com.ar/api/
 LOGIN_ACTION=login
 APP_NAME=app_gfc_prod-
-APP_VERSION=1.21.11
+APP_VERSION=1.21.12
 ```
 
 ## Build para Producción
@@ -161,6 +161,15 @@ Para soporte técnico o consultas, contactar a través de:
 ---
 
 ## Change Log
+
+### **1.21.12** (Diciembre de 2026)
+
+- Mejora (Frontend): rendimiento en todos los dispositivos. Las rutas se cargan bajo demanda y se eliminó la precarga global; ahora solo se precargan en segundo plano las secciones más usadas (concursos y búsqueda de fotografías), sin hacerlo si el usuario tiene ahorro de datos o la conexión es muy lenta.
+- Mejora (Frontend): la librería de Excel se descarga solo al exportar el listado de participantes, reduciendo el peso de la carga inicial de la sección de herramientas.
+- Mejora (Frontend): la exportación a Excel informa al usuario si no hay conexión, si falla la carga del módulo de exportación o si falla la petición, indicando que reintente más tarde.
+- Documentación: se agregan las propuestas pendientes de mejora de rendimiento en `documentacion/propuestas-mejoras-rendimiento.md`.
+
+
 
 ### **1.21.11** (Noviembre de 2026)
 

@@ -1,12 +1,13 @@
 import { enableProdMode, ErrorHandler, isDevMode, EnvironmentInjector } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, withPreloading, withHashLocation, PreloadAllModules } from '@angular/router';
+import { provideRouter, withHashLocation, withPreloading } from '@angular/router';
 import { provideZoneChangeDetection } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideSso, installSsoAxiosInterceptors } from '@greenborn/angular-greenborn-sso-front';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app-routing.module';
 import { GlobalErrorHandler } from './app/services/global-error-handler';
+import { SelectivePreloadStrategy } from './app/services/selective-preload.strategy';
 import { environment } from './environments/environment';
 
 let appInjector: EnvironmentInjector | null = null;
@@ -29,7 +30,7 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection(),
-    provideRouter(routes, withHashLocation(), withPreloading(PreloadAllModules)),
+    provideRouter(routes, withHashLocation(), withPreloading(SelectivePreloadStrategy)),
     provideSso(SSO_CONFIG),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
