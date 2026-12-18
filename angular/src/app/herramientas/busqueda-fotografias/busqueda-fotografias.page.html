@@ -159,19 +159,19 @@
           fallback="./assets/no-pictures.png" placeholderIcon="bi bi-image"></app-gfc-img>
       </div>
       <div class="foto-info">
-        <p class="mb-0"><b>{{ r.title }}</b></p>
-        <small class="text-muted">Código: {{ r.code }}</small>
+        <p class="mb-0"><b [innerHTML]="resaltar(r.title)"></b></p>
+        <small class="text-muted">Código: <span [innerHTML]="resaltar(r.code)"></span></small>
         @if (r.author) {
-          <small class="text-muted">Autor: <strong>{{ r.author }}</strong></small>
+          <small class="text-muted">Autor: <strong [innerHTML]="resaltar(r.author)"></strong></small>
         }
         @if (r.section) {
-          <small class="text-muted">Sección: <strong>{{ r.section }}</strong></small>
+          <small class="text-muted">Sección: <strong [innerHTML]="resaltar(r.section)"></strong></small>
         }
         @if (r.contest?.name) {
-          <small class="text-muted">Concurso: <strong>{{ r.contest.name }}</strong></small>
+          <small class="text-muted">Concurso: <strong [innerHTML]="resaltar(r.contest.name)"></strong></small>
         }
         @if (r.category?.name) {
-          <small class="text-muted">Categoría: <strong>{{ r.category.name }}</strong></small>
+          <small class="text-muted">Categoría: <strong [innerHTML]="resaltar(r.category.name)"></strong></small>
         }
       </div>
     </div>

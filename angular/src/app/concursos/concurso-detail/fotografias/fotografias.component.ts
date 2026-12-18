@@ -500,6 +500,31 @@ export class FotografiasComponent implements OnInit {
     return this.premiosSeleccionados.size === 0;
   }
 
+  /**
+   * Devuelve el texto con el término buscado envuelto en <mark>.
+   * El texto se escapa antes de resaltar para que no se interprete como HTML.
+   */
+  resaltar(texto: string | null | undefined): string {
+    const original = texto ?? '';
+    const termino = this.terminoBusqueda?.trim();
+    if (!original) return '';
+    if (!termino) return this.escapeHtml(original);
+
+    const regex = new RegExp(`(${this.escapeRegex(termino)})`, 'gi');
+    return original
+      .split(regex)
+      .map((parte, i) => (i % 2 === 1 ? `<mark>${this.escapeHtml(parte)}</mark>` : this.escapeHtml(parte)))
+      .join('');
+  }
+
+  private escapeHtml(valor: string): string {
+    return valor.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]);
+  }
+
+  private escapeRegex(valor: string): string {
+    return valor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   limpiarFiltros() {
     if (this.filterTimeout) clearTimeout(this.filterTimeout);
     if (this.searchTimeout) clearTimeout(this.searchTimeout);

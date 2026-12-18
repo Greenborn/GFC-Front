@@ -36,6 +36,13 @@
     overflow-y: auto;
 }
 
+.foto-info ::ng-deep mark {
+    background-color: #ffe066;
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
 .filter-section {
     margin-bottom: 1rem;
 }

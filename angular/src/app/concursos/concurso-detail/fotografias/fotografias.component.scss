@@ -79,6 +79,13 @@
     font-size: 0.8rem;
 }
 
+.foto-card .foto-info ::ng-deep mark {
+    background-color: #ffe066;
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+
 .foto-info-row {
     display: flex;
     gap: 0.5rem;

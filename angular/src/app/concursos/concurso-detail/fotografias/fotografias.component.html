@@ -211,12 +211,12 @@
           placeholderIcon="bi bi-image"></app-gfc-img>
       </div>
       <div class="foto-info">
-        <p class="mb-0"><b>{{r.image.title}}</b></p>
-        <small class="text-muted">{{r.section?.name}}</small>
+        <p class="mb-0"><b [innerHTML]="resaltar(r.image.title)"></b></p>
+        <small class="text-muted" [innerHTML]="resaltar(r.section?.name)"></small>
         @if (concurso?.judged || rolificador.esDelegado(u) || rolificador.isAdmin(u)) {
-          <small class="text-muted">{{ r.image.profile?.name }} {{ r.image.profile?.last_name }}</small>
+          <small class="text-muted"><span [innerHTML]="resaltar(r.image.profile?.name)"></span> <span [innerHTML]="resaltar(r.image.profile?.last_name)"></span></small>
           @if (r.image.profile?.fotoclub?.name) {
-            <small class="text-muted">{{ r.image.profile.fotoclub.name }}</small>
+            <small class="text-muted" [innerHTML]="resaltar(r.image.profile.fotoclub.name)"></small>
           }
         }
         @if (!isContestNotFin) {
