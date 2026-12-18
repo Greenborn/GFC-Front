@@ -66,6 +66,8 @@ export class FotografiasComponent implements OnInit {
   filtroCodigo: string = '';
   terminoBusqueda: string = '';
   private filterTimeout: any;
+  private searchTimeout: any;
+  private searchRequestId = 0;
   dniAutorizados: Set<string> = new Set();
 
   public subscriptions = []
@@ -170,7 +172,10 @@ export class FotografiasComponent implements OnInit {
   }
 
   async loadPage(page: number = 1, reset: boolean = false, showLoading: boolean = true) {
-    if (this.loadingPage || !this.concurso?.id) {
+    // Un reset (nueva búsqueda/filtro) siempre se ejecuta, aunque haya una carga en curso.
+    // Cada reset incrementa el id; las respuestas de peticiones anteriores se descartan.
+    const requestId = reset ? ++this.searchRequestId : this.searchRequestId;
+    if ((this.loadingPage && !reset) || !this.concurso?.id) {
       return;
     }
 
@@ -205,6 +210,11 @@ export class FotografiasComponent implements OnInit {
       code: this.filtroCodigo || undefined,
       skipPublish: true,
     });
+
+    // Respuesta obsoleta (hubo una búsqueda/filtro más nuevo): la descartamos
+    if (requestId !== this.searchRequestId) {
+      return;
+    }
 
     if (!response || !Array.isArray(response.items)) {
       this.hasMorePages = false;
@@ -344,6 +354,7 @@ export class FotografiasComponent implements OnInit {
 
   async ngOnDestroy() {
     if (this.filterTimeout) clearTimeout(this.filterTimeout);
+    if (this.searchTimeout) clearTimeout(this.searchTimeout);
     this.unsuscribes()
   }
 
@@ -393,8 +404,12 @@ export class FotografiasComponent implements OnInit {
   }
 
   onSearchChange(event: any) {
-    this.terminoBusqueda = event.detail?.value || '';
-    this.loadPage(1, true, false);
+    // Input nativo: el valor viene del target, no de event.detail (propio de ion-searchbar)
+    this.terminoBusqueda = (event?.target as HTMLInputElement)?.value || '';
+    if (this.searchTimeout) clearTimeout(this.searchTimeout);
+    this.searchTimeout = setTimeout(() => {
+      this.loadPage(1, true, false);
+    }, 1000);
   }
 
   onSortChange(event: any) {
@@ -487,6 +502,7 @@ export class FotografiasComponent implements OnInit {
 
   limpiarFiltros() {
     if (this.filterTimeout) clearTimeout(this.filterTimeout);
+    if (this.searchTimeout) clearTimeout(this.searchTimeout);
     this.sortBy = '';
     this.sortAsc = true;
     this.terminoBusqueda = '';
