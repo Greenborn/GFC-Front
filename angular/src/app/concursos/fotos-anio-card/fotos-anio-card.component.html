@@ -5,7 +5,7 @@
       <div>
         <h5 class="fac-title">Fotografías del Año {{ temporada }}</h5>
         <span class="fac-subtitle">
-          {{ fotos?.length || 0 }} fotografías
+          {{ fotosTarjeta.length }} {{ fotosTarjeta.length === 1 ? 'fotografía' : 'fotografías' }}
           @if (url_grabacion) {
             &nbsp;|&nbsp; <a [href]="url_grabacion" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video"></i> Ver grabación</a>
           }
@@ -14,11 +14,11 @@
     </div>
   </div>
 
-  @if (fotos && fotos.length > 0) {
+  @if (fotosTarjeta.length > 0) {
     <div class="fac-body">
-      <div class="slides-container">
+      <div class="slides-container" [class.fac-unica]="fotosTarjeta.length === 1 && fotos.length > 1">
         <app-slides [options]="slideOpts" #slides>
-          @for (foto of fotos; track foto; let i = $index) {
+          @for (foto of fotosTarjeta; track foto; let i = $index) {
             <div #slide class="app-slide">
               <div class="slide-content" (click)="abrirFotoDetalle(i)">
                 <div class="fac-image-wrapper">
@@ -26,7 +26,11 @@
                   <div class="fac-overlay"></div>
                 </div>
                 <div class="fac-info">
-                  <span class="fac-badge"><i class="bi bi-award-fill"></i> {{ foto.puesto }}</span>
+                  <div class="fac-badges">
+                    @for (distincion of foto.distinciones; track distincion) {
+                      <span class="fac-badge"><i class="bi bi-award-fill"></i> {{ distincion }}</span>
+                    }
+                  </div>
                   <h3 class="fac-obra">{{ foto.nombre_obra }}</h3>
                   <p class="fac-autor"><i class="bi bi-person-circle"></i> {{ foto.nombre_autor }}</p>
                 </div>

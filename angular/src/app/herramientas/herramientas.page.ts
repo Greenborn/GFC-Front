@@ -360,15 +360,15 @@ export class HerramientasPage implements OnInit, OnDestroy {
       // Mostrar resultado exitoso
       await this.UIUtilsService.mostrarAlert({
         header: 'Éxito',
-        message: 'La estructura de fotos del año se envió correctamente al servidor.'
+        message: response?.message || 'La estructura de fotos del año se envió correctamente al servidor.'
       })
 
     } catch (error) {
       this.loadingService.dismiss();
       
-      const errorMessage = error && (error as any).error && (error as any).error.message 
-        ? (error as any).error.message 
-        : 'Error al procesar o enviar la estructura de fotos del año.';
+      const data = (error as any)?.response?.data;
+      const errorMessage = [data?.message, data?.error, ...(data?.errores ?? [])].filter(Boolean).join('. ')
+        || 'Error al procesar o enviar la estructura de fotos del año.';
       
       await this.UIUtilsService.mostrarAlert({
         header: 'Error',

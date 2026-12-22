@@ -64,6 +64,17 @@ app-slides {
   }
 }
 
+// Foto única a todo el ancho: se muestra completa, sin recortar
+.fac-unica .fac-image-wrapper img {
+  object-fit: contain;
+}
+
+.fac-badges {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+}
+
 .slide-content {
   position: relative;
   width: 100%;
