@@ -36,14 +36,6 @@
 .fac-subtitle {
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.65);
-
-  a {
-    color: #ffd700;
-    text-decoration: none;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 .fac-body {
@@ -222,23 +214,42 @@ app-slides {
   background: #ffd700;
 }
 
-.fac-copiar {
+.fac-grabacion {
+  border-top: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.fac-grabacion-titulo {
+  margin: 0;
+}
+
+.fac-grabacion-boton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1.25rem;
   background: none;
   border: 0;
-  padding: 0;
-  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
   color: #ffd700;
   cursor: pointer;
 
   &:hover {
-    text-decoration: underline;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffd700;
+    outline-offset: -2px;
   }
 }
 
-.fac-video {
+.fac-grabacion-panel {
   max-width: 800px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0 1rem 1rem;
 
   iframe {
     display: block;
@@ -248,4 +259,27 @@ app-slides {
     border-radius: 10px;
     background: #000;
   }
+}
+
+.fac-grabacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.fac-edicion {
+  padding: 1rem;
+}
+
+.fac-miniatura {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.fac-previa {
+  max-width: 480px;
 }

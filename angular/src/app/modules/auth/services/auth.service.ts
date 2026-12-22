@@ -79,26 +79,24 @@ export class AuthService {
 
   login(model: Login, onError: CallableFunction): Promise<boolean> {
     return new Promise<boolean>(resolve => {
-      console.log('log in', model)
       const loginUrl = this.config.nodeApiBaseUrl + 'auth/login';
-      axios.post(loginUrl, model, { headers: { 'Content-Type': 'application/json' } }).then(
+      axios.post(loginUrl, model, { headers: { 'Content-Type': 'application/json' }, timeout: 30000 }).then(
         response => {
           const r = response.data
-          if (r.hasOwnProperty("token")) {
-            console.log('login de usuario', r)
+          if (r?.token) {
             this.token = r.token
             this.userId = r.id
             this.updateUser()
             resolve(true)
             this.router.navigateByUrl('/')
           } else {
-            console.log('login error', r)
             onError(r)
             resolve(false)
           }
         },
         err => {
-          console.log('login http error', err)
+          // No registrar el error completo: incluye las credenciales enviadas
+          console.log('login http error', err?.response?.status ?? err?.code)
           onError(err)
           resolve(false)
         }

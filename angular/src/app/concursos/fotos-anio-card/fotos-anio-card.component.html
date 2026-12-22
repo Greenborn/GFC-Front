@@ -6,20 +6,77 @@
         <h5 class="fac-title">Fotografías del Año {{ temporada }}</h5>
         <span class="fac-subtitle">
           {{ fotosTarjeta.length }} {{ fotosTarjeta.length === 1 ? 'fotografía' : 'fotografías' }}
-          @if (url_grabacion) {
-            &nbsp;|&nbsp; <a [href]="url_grabacion" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video"></i> Ver grabación</a>
-            &nbsp;|&nbsp; <button type="button" class="fac-copiar" (click)="copiarEnlace()"><i class="bi bi-clipboard"></i> Copiar enlace</button>
-          }
         </span>
       </div>
+      @if (temporada >= primeraTemporadaEditable && (auth.user | async); as usuario) {
+        @if (rolificador.isAdmin(usuario) && !edicion) {
+          <button type="button" class="btn btn-sm btn-outline-warning ms-auto" (click)="abrirEdicion()">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+        }
+      }
     </div>
   </div>
+
+  @if (edicion) {
+    <div class="fac-edicion bg-body text-body">
+      <p class="small text-muted mb-2">Ordená las fotografías con las flechas y marcá las distinciones de cada una.</p>
+      <ul class="list-group mb-3">
+        @for (foto of edicion; track foto.id; let i = $index, primera = $first, ultima = $last) {
+          <li class="list-group-item d-flex flex-wrap align-items-center gap-2">
+            <strong>{{ i + 1 }}</strong>
+            <img class="fac-miniatura" [src]="getImageUrl(foto.url_imagen)" [alt]="foto.nombre_obra" (error)="onImageError($event)" />
+            <div class="flex-grow-1">
+              <div>{{ foto.nombre_obra }} — {{ foto.nombre_autor }}</div>
+              <small class="text-muted">{{ foto.titulo }}</small>
+              <div>
+                <label class="form-check form-check-inline mb-0">
+                  <input type="checkbox" class="form-check-input" [(ngModel)]="foto.eleccion_jurado" />
+                  <span class="form-check-label">Elección Jurado</span>
+                </label>
+                <label class="form-check form-check-inline mb-0">
+                  <input type="checkbox" class="form-check-input" [(ngModel)]="foto.eleccion_publico" />
+                  <span class="form-check-label">Elección Público</span>
+                </label>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="mover(i, -1)" [disabled]="primera" aria-label="Subir"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="mover(i, 1)" [disabled]="ultima" aria-label="Bajar"><i class="bi bi-arrow-down"></i></button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <label class="form-label" for="fac-video-{{ temporada }}">Video del juzgamiento (dejalo vacío para quitarlo)</label>
+      <input type="url" class="form-control" id="fac-video-{{ temporada }}" [(ngModel)]="videoEditado" (ngModelChange)="previsualizarVideo()"
+        placeholder="https://drive.google.com/file/d/.../view" />
+      @if (videoInvalido) {
+        <small class="text-danger">Ingresá una URL válida.</small>
+      }
+      @if (vistaPrevia) {
+        <div class="ratio ratio-16x9 mt-2 fac-previa">
+          <iframe [src]="vistaPrevia" title="Vista previa del video" allow="fullscreen" allowfullscreen></iframe>
+        </div>
+      }
+
+      @if (errorEdicion) {
+        <div class="alert alert-danger mt-3 mb-0">{{ errorEdicion }}</div>
+      }
+      <div class="d-flex justify-content-end gap-2 mt-3">
+        <button type="button" class="btn btn-secondary" (click)="cerrarEdicion()" [disabled]="guardando">Cancelar</button>
+        <button type="button" class="btn btn-success" (click)="guardarEdicion()" [disabled]="guardando || videoInvalido">
+          {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  }
 
   @if (fotosTarjeta.length > 0) {
     <div class="fac-body">
       <div class="slides-container" [class.fac-unica]="fotosTarjeta.length === 1 && fotos.length > 1">
         <app-slides [options]="slideOpts" #slides>
-          @for (foto of fotosTarjeta; track foto; let i = $index) {
+          @for (foto of fotosTarjeta; track foto.id; let i = $index) {
             <div #slide class="app-slide">
               <div class="slide-content" (click)="abrirFotoDetalle(i)">
                 <div class="fac-image-wrapper">
@@ -47,9 +104,34 @@
     </div>
   }
 
-  @if (videoUrl) {
-    <div class="fac-video">
-      <iframe [src]="videoUrl" title="Video del juzgamiento de las fotografías del año {{ temporada }}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+  @if (url_grabacion) {
+    <div class="fac-grabacion">
+      <h6 class="fac-grabacion-titulo">
+        <button type="button" class="fac-grabacion-boton" id="fac-grabacion-boton-{{ temporada }}"
+          [attr.aria-expanded]="grabacionAbierta" [attr.aria-controls]="'fac-grabacion-panel-' + temporada"
+          (click)="grabacionAbierta = !grabacionAbierta">
+          <i class="bi bi-camera-video" aria-hidden="true"></i>
+          Grabación
+          <i class="bi ms-auto" [class.bi-chevron-down]="!grabacionAbierta" [class.bi-chevron-up]="grabacionAbierta" aria-hidden="true"></i>
+        </button>
+      </h6>
+      <div class="fac-grabacion-panel" role="region" id="fac-grabacion-panel-{{ temporada }}"
+        [attr.aria-labelledby]="'fac-grabacion-boton-' + temporada" [hidden]="!grabacionAbierta">
+        <!-- El contenido se destruye al cerrar: así el video no se carga antes ni sigue sonando -->
+        @if (grabacionAbierta) {
+          @if (videoUrl) {
+            <iframe [src]="videoUrl" title="Video del juzgamiento de las fotografías del año {{ temporada }}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+          }
+          <div class="fac-grabacion-acciones">
+            <a class="btn btn-sm btn-outline-warning" [href]="url_grabacion" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir en una ventana nueva
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-warning" (click)="copiarEnlace()">
+              <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar enlace
+            </button>
+          </div>
+        }
+      </div>
     </div>
   }
 

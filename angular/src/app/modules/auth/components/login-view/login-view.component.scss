@@ -77,6 +77,25 @@
     color: #999;
 }
 
+// Animaciones sin efecto visual: solo sirven para detectar el autocompletado del navegador
+@keyframes autofill-on {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
+@keyframes autofill-off {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
+.input-bordered .input-group .form-control:not(:-webkit-autofill) {
+    animation-name: autofill-off;
+}
+
+.input-bordered .input-group .form-control:-webkit-autofill {
+    animation-name: autofill-on;
+}
+
 .input-bordered .input-group {
     flex-wrap: nowrap;
 }

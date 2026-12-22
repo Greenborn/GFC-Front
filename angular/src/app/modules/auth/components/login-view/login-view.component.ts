@@ -18,11 +18,12 @@ import { SSOAuthService } from '@greenborn/angular-greenborn-sso-front';
 })
 export class LoginViewComponent implements OnInit {
 
-  @ViewChild('passInput') passInput: ElementRef
+  @ViewChild('userInput') userInput: ElementRef<HTMLInputElement>
+  @ViewChild('passInput') passInput: ElementRef<HTMLInputElement>
+  private autofill = { username: false, password: false }
   public visibility: boolean = false;
   public loading: boolean;
   public credentialsOpen: boolean = true;
-  public error: string;
   public login: Login = {
     username: '',
     password: ''
@@ -38,28 +39,56 @@ export class LoginViewComponent implements OnInit {
 
   ngOnInit() {}
 
+  // El navegador puede autocompletar sin exponer todavía el valor a la página
+  // (ni disparar "input") hasta que el usuario interactúa con ella.
+  onAutofill(campo: 'username' | 'password', event: AnimationEvent) {
+    // Angular antepone un prefijo al nombre de los keyframes del componente
+    if (event.animationName.endsWith('autofill-on')) this.autofill[campo] = true
+    if (event.animationName.endsWith('autofill-off')) this.autofill[campo] = false
+  }
+
+  get puedeIngresar(): boolean {
+    return !this.loading
+      && (!!this.login.username.trim() || this.autofill.username)
+      && (!!this.login.password || this.autofill.password)
+  }
+
   next() {
-    // console.log(this.login)
+    // También cubre el envío con Enter y los envíos repetidos
+    if (!this.puedeIngresar) return
+
+    const credenciales: Login = {
+      username: this.login.username || this.userInput.nativeElement.value,
+      password: this.login.password || this.passInput.nativeElement.value
+    }
+    if (!credenciales.username.trim() || !credenciales.password) return
+
     this.loading = true
-    this.error = undefined
-    this.auth.login(this.login, (err) => {
-      const isCredencialesInvalidas = err && (err.status === 401 || (err.error && (err.error.message?.toString().includes('Unauthorized') || err.error.error?.toString().includes('Unauthorized'))))
-      const apiMessage = err?.error?.error ?? err?.error?.message ?? err?.error ?? err?.message ?? (err?.r === false ? err?.error : undefined) ?? (typeof err === 'string' ? err : undefined)
-      const mensaje = isCredencialesInvalidas ? 'Usuario o contraseña incorrectos.' : apiMessage ?? 'Ocurrió un problema al iniciar sesión. Intenta nuevamente.'
+    this.auth.login(credenciales, (err) => {
       this.uiUtils.mostrarError({
         header: 'Inicio de sesión',
-        message: mensaje,
+        message: this.mensajeDeError(err),
         buttons: [{ text: 'Ok', role: 'cancel' }]
       })
-      this.error = undefined
-      this.loading = false
     }).then(r => {
       if (r == true) {
         this.login.username = ''
         this.login.password = ''
+        this.autofill = { username: false, password: false }
       }
       this.loading = false
     })
+  }
+
+  private mensajeDeError(err: any): string {
+    const status: number = err?.response?.status
+    if (status === 401) return 'Usuario o contraseña incorrectos.'
+    // El backend solo responde 403 cuando la contraseña es correcta
+    if (status === 403) return 'Tu usuario está inhabilitado. Comunicate con un administrador.'
+    if (status === 400) return 'Completá usuario y contraseña.'
+    if (!navigator.onLine) return 'No hay conexión a internet. Revisá tu conexión e intentá nuevamente.'
+    if (err?.isAxiosError && !err.response) return 'No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.'
+    return 'El servidor tuvo un problema y no pudimos iniciar la sesión. Intentá nuevamente en unos minutos.'
   }
 
   loginWithGoogle(){
