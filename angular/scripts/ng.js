@@ -29,7 +29,7 @@ function readDotEnv() {
 function generateEnvContent(vars, production, buildId) {
   return `export const environment = {
   production: ${production},
-  version: ${JSON.stringify(vars.APP_VERSION || (JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version) || '1.0.0')},
+  version: ${JSON.stringify(appVersion)},
   buildId: ${JSON.stringify(buildId)},
   apiBaseUrl: ${JSON.stringify(vars.API_BASE_URL || '')},
   loginAction: ${JSON.stringify(vars.LOGIN_ACTION || '')},
@@ -54,6 +54,13 @@ const envVars = readDotEnv();
 const isProduction = command === 'build' && args.some(a => a.includes('production'));
 const root = path.join(__dirname, '..');
 
+// package.json manda: se versiona con git, mientras que el .env del servidor no se
+// actualiza en el deploy y dejaría publicado un número de versión viejo.
+const appVersion = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+if (envVars.APP_VERSION && envVars.APP_VERSION !== appVersion) {
+  console.warn(`AVISO: APP_VERSION=${envVars.APP_VERSION} en .env difiere de package.json (${appVersion}); se usa package.json`);
+}
+
 // Generate environment files. buildId identifica este build: se embebe en el bundle
 // y se publica en version.json para que el cliente detecte si quedó una versión vieja.
 const buildId = String(Date.now());
@@ -63,7 +70,7 @@ fs.writeFileSync(path.join(root, 'src', 'environments', 'environment.ts'), devCo
 fs.writeFileSync(path.join(root, 'src', 'environments', 'environment.prod.ts'), prodContent);
 
 const versionInfo = {
-  version: envVars.APP_VERSION || JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version,
+  version: appVersion,
   buildId
 };
 fs.writeFileSync(path.join(root, 'src', 'version.json'), JSON.stringify(versionInfo, null, 2) + '\n');

@@ -1,9 +1,7 @@
 import { ErrorHandler, Injectable, Injector } from '@angular/core';
 import { ConsoleLogService } from './console-log.service';
 import { VersionCheckService } from './version-check.service';
-
-// Errores típicos al cargar un chunk lazy que ya no existe tras un deploy
-const CHUNK_ERROR_RE = /ChunkLoadError|Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk [\w-]+ failed/i;
+import { isChunkLoadError } from './chunk-error';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
@@ -12,7 +10,7 @@ export class GlobalErrorHandler implements ErrorHandler {
   ) {}
 
   handleError(error: any): void {
-    if (CHUNK_ERROR_RE.test(`${error?.name ?? ''} ${error?.message ?? ''}`)) {
+    if (isChunkLoadError(error)) {
       this.injector.get(VersionCheckService).checkAfterChunkError();
     }
 
