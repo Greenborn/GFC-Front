@@ -127,7 +127,7 @@ IMAGES_BASE_URL=https://assets.prod-gfc.greenborn.com.ar
 NODE_API_BASE_URL=https://gfc.api2.greenborn.com.ar/api/
 LOGIN_ACTION=login
 APP_NAME=app_gfc_prod-
-APP_VERSION=1.21.12
+APP_VERSION=1.21.13
 ```
 
 ## Build para Producción
@@ -161,6 +161,18 @@ Para soporte técnico o consultas, contactar a través de:
 ---
 
 ## Change Log
+
+### **1.21.13** (Diciembre de 2026)
+
+- Mejora (Backend): las fotografías del año de temporadas anteriores siguen visibles al cargar un año nuevo; cada temporada tiene su propia sección.
+- Mejora (Backend): la carga de fotografías del año acepta la carpeta con subdirectorios y también las fotos de categoría sueltas.
+- Mejora (Frontend): si la Fotografía del Año del jurado y del público coinciden, se muestra una sola vez con ambas distinciones.
+- Nuevo: los administradores pueden editar las fotografías del año desde 2026 (orden, elección del jurado y del público, y video).
+- Mejora (Frontend): la grabación del juzgamiento se ve en un colapsable «Grabación», con video incrustado y opción de copiar el enlace; el formulario de carga muestra una vista previa.
+- Fix (Frontend): el botón de inicio de sesión solo se habilita con usuario y contraseña, y los errores se informan con mensajes claros.
+- Seguridad (Frontend): se dejan de escribir las credenciales y el token en la consola del navegador.
+
+
 
 ### **1.21.12** (Diciembre de 2026)
 
