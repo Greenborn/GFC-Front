@@ -16,6 +16,8 @@ import { UiUtilsService } from '../services/ui/ui-utils.service';
 import { RankingService } from '../services/ranking.service';
 import { ConfigService } from '../services/config/config.service';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { urlVideoIncrustable } from '../shared/video-embed';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../modules/auth/services/auth.service';
 import { RolificadorService } from '../modules/auth/services/rolificador.service';
@@ -39,6 +41,7 @@ export class HerramientasPage implements OnInit, OnDestroy {
   anioActual = new Date().getFullYear();
   anioAnterior = this.anioActual - 1;
   urlInvalida = false;
+  vistaPreviaUrl: SafeResourceUrl | null = null;
   grabacionData = {
     temporada: new Date().getFullYear(),
     url: ''
@@ -55,7 +58,8 @@ export class HerramientasPage implements OnInit, OnDestroy {
     private config: ConfigService,
     private UIUtilsService: UiUtilsService,
     public auth: AuthService,
-    public rolificador: RolificadorService
+    public rolificador: RolificadorService,
+    private sanitizer: DomSanitizer
   ) {}
 
   irALogOperaciones() {
@@ -391,6 +395,7 @@ export class HerramientasPage implements OnInit, OnDestroy {
       url: ''
     };
     this.urlInvalida = false;
+    this.vistaPreviaUrl = null;
   }
 
   cerrarModalGrabacion() {
@@ -400,10 +405,13 @@ export class HerramientasPage implements OnInit, OnDestroy {
       url: ''
     };
     this.urlInvalida = false;
+    this.vistaPreviaUrl = null;
   }
 
   validarUrl() {
     const url = this.grabacionData.url.trim();
+    const embed = urlVideoIncrustable(url);
+    this.vistaPreviaUrl = embed ? this.sanitizer.bypassSecurityTrustResourceUrl(embed) : null;
     
     if (url.length === 0) {
       this.urlInvalida = false;
@@ -429,7 +437,7 @@ export class HerramientasPage implements OnInit, OnDestroy {
       const url = `${this.config.nodeApiBaseUrl}contest-record`;
       const body = {
         contest_id: 51,
-        url: this.grabacionData.url,
+        url: this.grabacionData.url.trim(),
         object: "Foto del Año",
         temporada: this.grabacionData.temporada,
         type: "FOTO_DEL_ANIO"
@@ -449,9 +457,7 @@ export class HerramientasPage implements OnInit, OnDestroy {
     } catch (error) {
       this.loadingService.dismiss();
       
-      const errorMessage = error && (error as any).error && (error as any).error.message 
-        ? (error as any).error.message 
-        : 'Error al agregar la grabación.';
+      const errorMessage = (error as any)?.response?.data?.message || 'Error al agregar la grabación.';
       
       await this.UIUtilsService.mostrarAlert({
         header: 'Error',

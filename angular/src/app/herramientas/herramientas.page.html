@@ -106,14 +106,22 @@
           <label class="form-label">URL</label>
           <input class="form-control"
             [(ngModel)]="grabacionData.url"
-            (change)="validarUrl()"
-            placeholder="https://ejemplo.com/grabacion.json"
+            (ngModelChange)="validarUrl()"
+            placeholder="https://drive.google.com/file/d/.../view"
             type="url">
         </div>
         @if (urlInvalida && grabacionData.url.length > 0) {
           <small class="text-danger">
             Por favor, ingrese una URL válida
           </small>
+        }
+
+        @if (vistaPreviaUrl) {
+          <div class="ratio ratio-16x9 mt-2">
+            <iframe [src]="vistaPreviaUrl" title="Vista previa del video" allow="fullscreen" allowfullscreen></iframe>
+          </div>
+        } @else if (grabacionData.url && !urlInvalida) {
+          <small class="text-muted">Sin vista previa: el enlace no es de Drive, YouTube ni Vimeo.</small>
         }
 
         <button

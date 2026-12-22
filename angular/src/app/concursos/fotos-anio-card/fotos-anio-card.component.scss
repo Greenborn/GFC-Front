@@ -221,3 +221,31 @@ app-slides {
 ::ng-deep .fotos-anio-card .app-slides-bullet.active {
   background: #ffd700;
 }
+
+.fac-copiar {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: #ffd700;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.fac-video {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1rem;
+
+  iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 10px;
+    background: #000;
+  }
+}

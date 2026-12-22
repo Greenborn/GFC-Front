@@ -8,6 +8,7 @@
           {{ fotosTarjeta.length }} {{ fotosTarjeta.length === 1 ? 'fotografía' : 'fotografías' }}
           @if (url_grabacion) {
             &nbsp;|&nbsp; <a [href]="url_grabacion" target="_blank" rel="noopener noreferrer"><i class="bi bi-camera-video"></i> Ver grabación</a>
+            &nbsp;|&nbsp; <button type="button" class="fac-copiar" (click)="copiarEnlace()"><i class="bi bi-clipboard"></i> Copiar enlace</button>
           }
         </span>
       </div>
@@ -43,6 +44,12 @@
   } @else {
     <div class="fac-no-fotos">
       <p>No hay fotografías del año disponibles para esta temporada.</p>
+    </div>
+  }
+
+  @if (videoUrl) {
+    <div class="fac-video">
+      <iframe [src]="videoUrl" title="Video del juzgamiento de las fotografías del año {{ temporada }}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
     </div>
   }
 

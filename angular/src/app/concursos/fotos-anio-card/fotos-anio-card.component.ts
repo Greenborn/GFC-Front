@@ -1,10 +1,12 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FotoDelAnio } from 'src/app/models/foto-del-anio.model';
 import { ConfigService } from 'src/app/services/config/config.service';
 import { UiUtilsService } from 'src/app/services/ui/ui-utils.service';
 import { VerFotografiasComponent } from '../concurso-detail/ver-fotografias/ver-fotografias.component';
 import { SlidesComponent } from 'src/app/shared/slides/slides.component';
+import { urlVideoIncrustable } from 'src/app/shared/video-embed';
 
 type FotoTarjeta = FotoDelAnio & { distinciones: string[] };
 
@@ -21,6 +23,7 @@ export class FotosAnioCardComponent implements OnChanges {
   @Input() url_grabacion: string | null = null;
 
   fotosTarjeta: FotoTarjeta[] = [];
+  videoUrl: SafeResourceUrl | null = null;
 
   slideOpts = {
     initialSlide: 0,
@@ -35,10 +38,13 @@ export class FotosAnioCardComponent implements OnChanges {
 
   constructor(
     public configService: ConfigService,
-    private UIUtilsService: UiUtilsService
+    private UIUtilsService: UiUtilsService,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnChanges() {
+    const embed = urlVideoIncrustable(this.url_grabacion);
+    this.videoUrl = embed ? this.sanitizer.bypassSecurityTrustResourceUrl(embed) : null;
     this.fotosTarjeta = this.unificarElecciones(this.fotos || []);
     // Si la unificación deja menos fotos que columnas, se reparten el ancho disponible
     const unificadas = this.fotosTarjeta.length < (this.fotos?.length || 0);
@@ -64,6 +70,16 @@ export class FotosAnioCardComponent implements OnChanges {
             distinciones: [jurado!.puesto, publico!.puesto]
           }
         : { ...f, distinciones: [f.puesto] });
+  }
+
+  async copiarEnlace() {
+    let message = 'Enlace del video copiado';
+    try {
+      await navigator.clipboard.writeText(this.url_grabacion!);
+    } catch {
+      message = 'No se pudo copiar el enlace';
+    }
+    await this.UIUtilsService.mostrarToast(undefined, { message, duration: 2000, position: 'bottom', color: 'dark' });
   }
 
   getImageUrl(url: string): string {
