@@ -74,14 +74,13 @@
 
   @if (fotosTarjeta.length > 0) {
     <div class="fac-body">
-      <div class="slides-container" [class.fac-unica]="fotosTarjeta.length === 1 && fotos.length > 1">
+      <div class="slides-container">
         <app-slides [options]="slideOpts" #slides>
           @for (foto of fotosTarjeta; track foto.id; let i = $index) {
             <div #slide class="app-slide">
               <div class="slide-content" (click)="abrirFotoDetalle(i)">
                 <div class="fac-image-wrapper">
                   <img loading="lazy" [src]="getImageUrl(foto.url_imagen)" [alt]="foto.nombre_obra" (error)="onImageError($event)" />
-                  <div class="fac-overlay"></div>
                 </div>
                 <div class="fac-info">
                   <div class="fac-badges">
